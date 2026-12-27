@@ -1682,7 +1682,9 @@ recBtn.onclick = () => {
   }
 };
 playBtn.onclick = () => { if (!recordedUrl) return; if (playbackEl) playbackEl.pause(); playbackEl = new Audio(recordedUrl); playbackEl.play(); };
-wavBtn.onclick = () => { if (!recordedUrl) return; const a = document.createElement('a'); a.href = recordedUrl; a.download = `HybridUltimate_${Date.now()}.wav`; a.click(); };
+wavBtn.onclick = async () => { if (!recordedUrl) return; const name = `HybridUltimate_${Date.now()}.wav`;
+  if (window.Bridge && Bridge.saveFile) { const buf = await (await fetch(recordedUrl)).arrayBuffer(); let s=''; const by=new Uint8Array(buf); for(let i=0;i<by.length;i+=8192)s+=String.fromCharCode.apply(null,by.subarray(i,i+8192)); Bridge.saveFile(name, btoa(s)); return; }
+  const a = document.createElement('a'); a.href = recordedUrl; a.download = name; a.click(); };
 
 document.getElementById('save-json-btn').onclick = () => {
   const data = {
@@ -1693,7 +1695,9 @@ document.getElementById('save-json-btn').onclick = () => {
     customOrder,
     customChecked: Array.from(customChecked)
   };
-  const b = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const txt = JSON.stringify(data, null, 2);
+  if (window.Bridge && Bridge.saveFile) { Bridge.saveFile('HybridUltimate_Project.json', btoa(unescape(encodeURIComponent(txt)))); return; }
+  const b = new Blob([txt], { type: 'application/json' });
   const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'HybridUltimate_Project.json'; a.click(); URL.revokeObjectURL(u);
 };
 const jsonFileInput = document.getElementById('json-file-input');
